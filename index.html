@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KasKu — Sistem Kas Kelas</title>
+
+  <!-- External Libraries -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- App Stylesheets -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="css/topbar.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/table.css">
+  <link rel="stylesheet" href="css/badges.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+<!-- ======================== SIDEBAR ======================== -->
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo-wrap">
+      <div class="logo-icon"><i class="bi bi-cash-coin" style="color:#fff;"></i></div>
+      <h5>KasKu</h5>
+    </div>
+    <small><i class="bi bi-mortarboard-fill" style="font-size:10px;"></i> Manajemen Kas Kelas</small>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Menu Utama</div>
+    <div class="nav-item-s"><button class="nav-link-s active" onclick="showPage('dashboard',this)"><i class="bi bi-speedometer2 ni"></i><span>Dashboard</span></button></div>
+    <div class="nav-item-s"><button class="nav-link-s" onclick="showPage('anggota',this)"><i class="bi bi-person-lines-fill ni"></i><span>Anggota</span></button></div>
+    <div class="nav-item-s"><button class="nav-link-s" onclick="showPage('iuran',this)"><i class="bi bi-cash-stack ni"></i><span>Iuran Masuk</span></button></div>
+    <div class="nav-item-s"><button class="nav-link-s" onclick="showPage('pengeluaran',this)"><i class="bi bi-cart3 ni"></i><span>Pengeluaran</span></button></div>
+    <div class="nav-section-label">Laporan</div>
+    <div class="nav-item-s"><button class="nav-link-s" onclick="showPage('tunggakan',this)"><i class="bi bi-hourglass-split ni"></i><span>Tunggakan</span></button></div>
+    <div class="nav-item-s"><button class="nav-link-s" onclick="showPage('rekap',this)"><i class="bi bi-graph-up-arrow ni"></i><span>Rekap Keuangan</span></button></div>
+    <div class="nav-section-label">Lainnya</div>
+    <div class="nav-item-s"><button class="nav-link-s" onclick="exportExcel()"><i class="bi bi-file-earmark-spreadsheet ni"></i><span>Export Excel</span></button></div>
+    <div class="nav-item-s"><button class="nav-link-s" onclick="showPage('pengaturan',this)"><i class="bi bi-sliders2 ni"></i><span>Pengaturan</span></button></div>
+  </nav>
+  <div class="sidebar-footer"><i class="bi bi-shield-check"></i><span>KasKu v1.0</span></div>
+</div>
+
+<!-- ======================== MAIN CONTENT ======================== -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-page-icon" id="topbarIcon"><i class="bi bi-speedometer2"></i></div>
+      <div>
+        <div class="topbar-title" id="pageTitle">Dashboard</div>
+        <div class="topbar-meta" id="pageSubtitle">Ringkasan kas kelas hari ini</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span id="topbarDate" style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:5px;"></span>
+      <span id="topbarKelas" style="font-size:12px;background:var(--primary-light);color:var(--primary);padding:4px 11px;border-radius:7px;font-weight:600;display:flex;align-items:center;gap:5px;"></span>
+    </div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- ========== DASHBOARD ========== -->
+    <div id="page-dashboard" class="page-section active">
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#e8f5ee;color:var(--primary)"><i class="bi bi-wallet2"></i></div>
+            <p class="stat-val" id="s-saldo">Rp 0</p>
+            <p class="stat-lbl"><i class="bi bi-piggy-bank"></i>Saldo Kas</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#dcfce7;color:#15803d"><i class="bi bi-arrow-down-circle-fill"></i></div>
+            <p class="stat-val" id="s-masuk">Rp 0</p>
+            <p class="stat-lbl"><i class="bi bi-cash"></i>Total Pemasukan</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fee2e2;color:#dc2626"><i class="bi bi-arrow-up-circle-fill"></i></div>
+            <p class="stat-val" id="s-keluar">Rp 0</p>
+            <p class="stat-lbl"><i class="bi bi-receipt"></i>Total Pengeluaran</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--accent-light);color:var(--accent)"><i class="bi bi-person-check-fill"></i></div>
+            <p class="stat-val" id="s-lunas">0/0</p>
+            <p class="stat-lbl"><i class="bi bi-patch-check"></i>Anggota Lunas</p>
+          </div>
+        </div>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-7">
+          <div class="card-box">
+            <div class="card-head">
+              <div class="card-head-left">
+                <div class="ch-icon" style="background:#e8f5ee;color:var(--primary)"><i class="bi bi-people-fill"></i></div>
+                <h6>Status Pembayaran Anggota</h6>
+              </div>
+            </div>
+            <div id="dash-anggota-list"></div>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div class="card-box">
+            <div class="card-head">
+              <div class="card-head-left">
+                <div class="ch-icon" style="background:#f0f9ff;color:#0369a1"><i class="bi bi-clock-history"></i></div>
+                <h6>Transaksi Terakhir</h6>
+              </div>
+            </div>
+            <div id="dash-transaksi-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== ANGGOTA ========== -->
+    <div id="page-anggota" class="page-section">
+      <div class="card-box">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#e8f5ee;color:var(--primary)"><i class="bi bi-people-fill"></i></div>
+            <h6>Daftar Anggota Kelas</h6>
+          </div>
+          <button class="btn-primary-s" onclick="openModal('modal-tambah-anggota')"><i class="bi bi-person-plus-fill"></i> Tambah Anggota</button>
+        </div>
+        <table class="tbl">
+          <thead><tr>
+            <th><i class="bi bi-hash"></i>#</th>
+            <th><i class="bi bi-person"></i>Nama</th>
+            <th><i class="bi bi-credit-card"></i>NIM</th>
+            <th><i class="bi bi-patch-check"></i>Status Iuran</th>
+            <th><i class="bi bi-cash-coin"></i>Total Bayar</th>
+            <th><i class="bi bi-three-dots"></i>Aksi</th>
+          </tr></thead>
+          <tbody id="tbl-anggota"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ========== IURAN ========== -->
+    <div id="page-iuran" class="page-section">
+      <div class="card-box mb-3">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#dcfce7;color:#15803d"><i class="bi bi-cash-stack"></i></div>
+            <h6>Catat Iuran Masuk</h6>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label-s"><i class="bi bi-person-badge"></i>Anggota</label>
+            <div class="input-icon-wrap"><i class="bi bi-search inp-ic"></i><select class="form-control-s" id="iuran-anggota"></select></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-s"><i class="bi bi-cash"></i>Jumlah (Rp)</label>
+            <div class="input-icon-wrap"><i class="bi bi-currency-exchange inp-ic"></i><input type="number" class="form-control-s" id="iuran-nominal" placeholder="cth: 5000"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-s"><i class="bi bi-calendar-event"></i>Tanggal <span id="weekend-warn" class="weekend-badge" style="display:none;"><i class="bi bi-moon-stars-fill"></i>Hari Libur</span></label>
+            <div class="input-icon-wrap"><i class="bi bi-calendar3 inp-ic"></i><input type="date" class="form-control-s" id="iuran-tanggal"></div>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label-s"><i class="bi bi-calendar-week"></i>Periode</label>
+            <div class="input-icon-wrap"><i class="bi bi-tag inp-ic"></i><input type="text" class="form-control-s" id="iuran-periode" placeholder="Minggu 1"></div>
+          </div>
+          <div class="col-12">
+            <label class="form-label-s"><i class="bi bi-chat-text"></i>Keterangan <span style="font-weight:400;color:var(--text-muted);font-size:11px;">(opsional)</span></label>
+            <div class="input-icon-wrap"><i class="bi bi-pencil inp-ic"></i><input type="text" class="form-control-s" id="iuran-ket" placeholder="cth: Iuran kas mingguan"></div>
+          </div>
+          <div class="col-12"><button class="btn-primary-s" onclick="tambahIuran()"><i class="bi bi-save2-fill"></i> Simpan Iuran</button></div>
+        </div>
+      </div>
+      <div class="card-box">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#f0fdf4;color:#15803d"><i class="bi bi-journal-check"></i></div>
+            <h6>Riwayat Iuran</h6>
+          </div>
+        </div>
+        <table class="tbl">
+          <thead><tr>
+            <th><i class="bi bi-hash"></i>#</th>
+            <th><i class="bi bi-calendar3"></i>Tanggal</th>
+            <th><i class="bi bi-person"></i>Anggota</th>
+            <th><i class="bi bi-calendar-week"></i>Periode</th>
+            <th><i class="bi bi-cash-coin"></i>Nominal</th>
+            <th><i class="bi bi-chat-square-text"></i>Keterangan</th>
+            <th><i class="bi bi-three-dots"></i>Aksi</th>
+          </tr></thead>
+          <tbody id="tbl-iuran"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ========== PENGELUARAN ========== -->
+    <div id="page-pengeluaran" class="page-section">
+      <div class="card-box mb-3">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#fee2e2;color:#dc2626"><i class="bi bi-cart3"></i></div>
+            <h6>Catat Pengeluaran</h6>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label-s"><i class="bi bi-bag-fill"></i>Nama Pengeluaran</label>
+            <div class="input-icon-wrap"><i class="bi bi-pencil-square inp-ic"></i><input type="text" class="form-control-s" id="kl-nama" placeholder="cth: Beli Spidol"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-s"><i class="bi bi-tags-fill"></i>Kategori</label>
+            <div class="input-icon-wrap"><i class="bi bi-grid-3x3-gap inp-ic"></i>
+              <select class="form-control-s" id="kl-kategori">
+                <option>ATK</option><option>Konsumsi</option><option>Dekorasi</option>
+                <option>Kegiatan</option><option>Sosial</option><option>Lain-lain</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label-s"><i class="bi bi-cash"></i>Jumlah (Rp)</label>
+            <div class="input-icon-wrap"><i class="bi bi-currency-exchange inp-ic"></i><input type="number" class="form-control-s" id="kl-nominal" placeholder="cth: 20000"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-s"><i class="bi bi-calendar-event"></i>Tanggal</label>
+            <div class="input-icon-wrap"><i class="bi bi-calendar3 inp-ic"></i><input type="date" class="form-control-s" id="kl-tanggal"></div>
+          </div>
+          <div class="col-12">
+            <label class="form-label-s"><i class="bi bi-chat-text"></i>Keterangan</label>
+            <div class="input-icon-wrap"><i class="bi bi-pencil inp-ic"></i><input type="text" class="form-control-s" id="kl-ket" placeholder="cth: Untuk ujian tengah semester"></div>
+          </div>
+          <div class="col-12"><button class="btn-primary-s" onclick="tambahPengeluaran()"><i class="bi bi-save2-fill"></i> Simpan Pengeluaran</button></div>
+        </div>
+      </div>
+      <div class="card-box">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#fef2f2;color:#dc2626"><i class="bi bi-receipt-cutoff"></i></div>
+            <h6>Riwayat Pengeluaran</h6>
+          </div>
+        </div>
+        <table class="tbl">
+          <thead><tr>
+            <th><i class="bi bi-hash"></i>#</th>
+            <th><i class="bi bi-calendar3"></i>Tanggal</th>
+            <th><i class="bi bi-bag"></i>Nama</th>
+            <th><i class="bi bi-tags"></i>Kategori</th>
+            <th><i class="bi bi-cash-coin"></i>Nominal</th>
+            <th><i class="bi bi-chat-square-text"></i>Keterangan</th>
+            <th><i class="bi bi-three-dots"></i>Aksi</th>
+          </tr></thead>
+          <tbody id="tbl-pengeluaran"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ========== TUNGGAKAN ========== -->
+    <div id="page-tunggakan" class="page-section">
+      <div class="card-box">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#fff8e7;color:#b45309"><i class="bi bi-hourglass-split"></i></div>
+            <h6>Status Tunggakan Anggota</h6>
+          </div>
+          <span id="tunggakan-count" style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:5px;"></span>
+        </div>
+        <table class="tbl">
+          <thead><tr>
+            <th><i class="bi bi-hash"></i>#</th>
+            <th><i class="bi bi-person"></i>Nama</th>
+            <th><i class="bi bi-credit-card"></i>NIM</th>
+            <th><i class="bi bi-bullseye"></i>Wajib Bayar</th>
+            <th><i class="bi bi-check2-circle"></i>Sudah Bayar</th>
+            <th><i class="bi bi-exclamation-diamond"></i>Sisa Tunggakan</th>
+            <th><i class="bi bi-patch-check"></i>Status</th>
+          </tr></thead>
+          <tbody id="tbl-tunggakan"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ========== REKAP ========== -->
+    <div id="page-rekap" class="page-section">
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <div class="card-box h-100">
+            <div class="card-head">
+              <div class="card-head-left">
+                <div class="ch-icon" style="background:#f3f4f6;color:#374151"><i class="bi bi-funnel-fill"></i></div>
+                <h6>Filter &amp; Ringkasan</h6>
+              </div>
+            </div>
+            <label class="form-label-s" style="margin-bottom:6px;"><i class="bi bi-calendar-month"></i>Pilih Bulan</label>
+            <div class="input-icon-wrap"><i class="bi bi-calendar3 inp-ic"></i>
+              <select class="form-control-s" id="rekap-bulan" onchange="renderRekap()"><option value="">Semua Bulan</option></select>
+            </div>
+            <div id="rekap-summary" style="margin-top:16px;"></div>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="card-box">
+            <div class="card-head">
+              <div class="card-head-left">
+                <div class="ch-icon" style="background:#fff8e7;color:#b45309"><i class="bi bi-pie-chart-fill"></i></div>
+                <h6>Rekap Pengeluaran per Kategori</h6>
+              </div>
+            </div>
+            <div id="rekap-kategori"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-box">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#f0f9ff;color:#0369a1"><i class="bi bi-journal-text"></i></div>
+            <h6>Buku Kas — Semua Transaksi</h6>
+          </div>
+        </div>
+        <table class="tbl">
+          <thead><tr>
+            <th><i class="bi bi-calendar3"></i>Tanggal</th>
+            <th><i class="bi bi-chat-square-text"></i>Keterangan</th>
+            <th><i class="bi bi-arrow-left-right"></i>Jenis</th>
+            <th><i class="bi bi-arrow-down-circle"></i>Pemasukan</th>
+            <th><i class="bi bi-arrow-up-circle"></i>Pengeluaran</th>
+            <th><i class="bi bi-wallet2"></i>Saldo</th>
+          </tr></thead>
+          <tbody id="tbl-rekap-all"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ========== PENGATURAN ========== -->
+    <div id="page-pengaturan" class="page-section">
+      <div class="card-box" style="max-width:540px;">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#f3f4f6;color:#374151"><i class="bi bi-sliders2-vertical"></i></div>
+            <h6>Pengaturan Kelas</h6>
+          </div>
+        </div>
+        <div class="setting-section-title"><i class="bi bi-info-circle"></i>Identitas Kelas</div>
+        <div class="row g-3 mb-4">
+          <div class="col-12">
+            <label class="form-label-s"><i class="bi bi-building"></i>Nama Kelas</label>
+            <div class="input-icon-wrap"><i class="bi bi-mortarboard inp-ic"></i><input type="text" class="form-control-s" id="set-kelas" placeholder="cth: TIF-A 2023"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label-s"><i class="bi bi-calendar-range"></i>Tahun Akademik</label>
+            <div class="input-icon-wrap"><i class="bi bi-calendar2 inp-ic"></i><input type="text" class="form-control-s" id="set-tahun" placeholder="cth: 2024/2025"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label-s"><i class="bi bi-person-workspace"></i>Bendahara</label>
+            <div class="input-icon-wrap"><i class="bi bi-person-badge inp-ic"></i><input type="text" class="form-control-s" id="set-bendahara" placeholder="Nama bendahara"></div>
+          </div>
+        </div>
+        <div class="setting-section-title"><i class="bi bi-cash-coin"></i>Keuangan</div>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label-s"><i class="bi bi-calendar-week"></i>Iuran per Periode (Rp)</label>
+            <div class="input-icon-wrap"><i class="bi bi-cash inp-ic"></i><input type="number" class="form-control-s" id="set-iuran" placeholder="cth: 5000"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label-s"><i class="bi bi-bank"></i>Saldo Awal (Rp)</label>
+            <div class="input-icon-wrap"><i class="bi bi-wallet inp-ic"></i><input type="number" class="form-control-s" id="set-saldo-awal" placeholder="0"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn-primary-s" onclick="simpanPengaturan()"><i class="bi bi-floppy2-fill"></i> Simpan Pengaturan</button>
+          <button class="btn-outline-s" onclick="resetData()" style="color:#dc2626;border-color:#fecaca;"><i class="bi bi-trash3-fill"></i> Reset Semua Data</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======================== MODAL Tambah Anggota ======================== -->
+<div class="modal-overlay" id="modal-tambah-anggota">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-tambah-anggota')"><i class="bi bi-x-lg"></i></button>
+    <div class="modal-title">
+      <div class="modal-icon"><i class="bi bi-person-plus-fill"></i></div>
+      <h5>Tambah Anggota Baru</h5>
+    </div>
+    <div class="mb-3">
+      <label class="form-label-s"><i class="bi bi-person-fill"></i>Nama Lengkap</label>
+      <div class="input-icon-wrap"><i class="bi bi-person inp-ic"></i><input type="text" class="form-control-s" id="m-nama" placeholder="cth: Budi Santoso"></div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label-s"><i class="bi bi-credit-card-2-front-fill"></i>NIM</label>
+      <div class="input-icon-wrap"><i class="bi bi-123 inp-ic"></i><input type="text" class="form-control-s" id="m-nim" placeholder="cth: 2023001"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:22px;">
+      <button class="btn-primary-s" onclick="tambahAnggota()"><i class="bi bi-save2-fill"></i> Simpan</button>
+      <button class="btn-outline-s" onclick="closeModal('modal-tambah-anggota')"><i class="bi bi-x-circle"></i> Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- ======================== SCRIPTS ======================== -->
+<!-- External Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<!-- App Scripts (order matters: db & utils first, then features, then init last) -->
+<script src="js/db.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/anggota.js"></script>
+<script src="js/iuran.js"></script>
+<script src="js/pengeluaran.js"></script>
+<script src="js/tunggakan.js"></script>
+<script src="js/rekap.js"></script>
+<script src="js/pengaturan.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

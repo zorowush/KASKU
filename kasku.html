@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KasKu — Sistem Kas Kelas</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #1a6b4a; --primary-light: #e8f5ee; --primary-mid: #2d8f63;
+  --accent: #f4a419; --accent-light: #fff8e7;
+  --danger-soft: #fef2f2; --success-soft: #f0fdf4;
+  --text-main: #1a1f2e; --text-muted: #6b7280; --border: #e5e7eb;
+  --bg: #f8fafb; --card: #ffffff; --sidebar-w: 228px;
+}
+* { box-sizing: border-box; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text-main); margin: 0; min-height: 100vh; }
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
+  background: var(--primary); display: flex; flex-direction: column; z-index: 100;
+}
+.sidebar-brand { padding: 20px 20px 16px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+.sidebar-brand .logo-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.sidebar-brand .logo-icon { width: 36px; height: 36px; background: var(--accent); border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+.sidebar-brand h5 { color:#fff; margin:0; font-weight:700; font-size:17px; letter-spacing:-.3px; }
+.sidebar-brand small { color:rgba(255,255,255,.5); font-size:11px; display:block; margin-top:2px; padding-left:46px; }
+.sidebar-nav { flex:1; padding: 10px 0; overflow-y:auto; }
+.nav-item-s { padding: 2px 10px; }
+.nav-link-s {
+  display:flex; align-items:center; gap:10px; padding: 9px 12px; border-radius:8px;
+  color: rgba(255,255,255,.68); font-size:13.5px; font-weight:500;
+  cursor:pointer; transition: all .15s; border:none; background:none; width:100%; text-align:left;
+}
+.nav-link-s:hover { background: rgba(255,255,255,.1); color:#fff; }
+.nav-link-s.active { background: rgba(255,255,255,.18); color:#fff; }
+.nav-link-s .ni { font-size:16px; width:20px; text-align:center; flex-shrink:0; }
+.nav-section-label { font-size:10px; font-weight:700; letter-spacing:.08em; color:rgba(255,255,255,.35); text-transform:uppercase; padding: 14px 22px 4px; }
+.sidebar-footer { padding: 12px 20px; border-top: 1px solid rgba(255,255,255,.1); font-size:11px; color:rgba(255,255,255,.35); display:flex; align-items:center; gap:6px; }
+.main { margin-left: var(--sidebar-w); min-height:100vh; }
+.topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 13px 28px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+.topbar-left { display:flex; align-items:center; gap:12px; }
+.topbar-page-icon { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:16px; background:var(--primary-light); color:var(--primary); }
+.topbar-title { font-size:16px; font-weight:700; margin:0; }
+.topbar-meta { font-size:11.5px; color:var(--text-muted); margin-top:1px; }
+.page-body { padding: 22px 28px; }
+.stat-card { background: var(--card); border-radius:14px; border:1px solid var(--border); padding: 20px 20px 16px; }
+.stat-card .stat-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:19px; margin-bottom:14px; }
+.stat-card .stat-val { font-size:20px; font-weight:700; font-family:'JetBrains Mono',monospace; margin:0; line-height:1.2; }
+.stat-card .stat-lbl { font-size:12px; color:var(--text-muted); margin:4px 0 0; display:flex; align-items:center; gap:5px; }
+.card-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; }
+.card-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+.card-head-left { display:flex; align-items:center; gap:9px; }
+.ch-icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:15px; }
+.card-head h6 { font-weight:700; font-size:14.5px; margin:0; }
+.tbl { width:100%; border-collapse:collapse; font-size:13.5px; }
+.tbl thead th { background: var(--bg); padding:9px 12px; font-weight:600; font-size:11.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; border-bottom:1px solid var(--border); white-space:nowrap; }
+.tbl thead th i { margin-right:4px; font-size:12px; opacity:.75; }
+.tbl tbody td { padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:middle; }
+.tbl tbody tr:last-child td { border-bottom:none; }
+.tbl tbody tr:hover { background:#fafbfc; }
+.badge-lunas { background:#dcfce7; color:#15803d; font-size:11px; font-weight:600; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:4px; }
+.badge-belum { background:#fee2e2; color:#dc2626; font-size:11px; font-weight:600; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:4px; }
+.badge-sebagian { background:#fef9c3; color:#b45309; font-size:11px; font-weight:600; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:4px; }
+.badge-masuk { background:#dcfce7; color:#15803d; font-size:11px; font-weight:600; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:3px; }
+.badge-keluar { background:#fee2e2; color:#dc2626; font-size:11px; font-weight:600; padding:3px 10px; border-radius:99px; display:inline-flex; align-items:center; gap:3px; }
+.kat-badge { background:#f3f4f6; color:#374151; padding:2px 9px; border-radius:5px; font-size:12px; display:inline-flex; align-items:center; gap:4px; }
+.btn-primary-s { background: var(--primary); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition: background .15s; }
+.btn-primary-s:hover { background: var(--primary-mid); }
+.btn-outline-s { background:transparent; border:1px solid var(--border); padding:7px 14px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; display:inline-flex; align-items:center; gap:7px; color:var(--text-main); transition: border-color .15s; }
+.btn-outline-s:hover { border-color: var(--primary); color:var(--primary); }
+.btn-danger-s { background:#fee2e2; color:#dc2626; border:none; padding:5px 10px; border-radius:7px; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+.btn-danger-s:hover { background:#fecaca; }
+.form-label-s { font-size:12.5px; font-weight:600; margin-bottom:5px; display:flex; align-items:center; gap:5px; color:var(--text-main); }
+.form-label-s i { color:var(--text-muted); font-size:13px; }
+.form-control-s { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:13.5px; font-family:inherit; outline:none; transition: border-color .15s; background:#fff; color:var(--text-main); }
+.form-control-s:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,107,74,.1); }
+.input-icon-wrap { position:relative; }
+.input-icon-wrap > i.inp-ic { position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:14px; pointer-events:none; }
+.input-icon-wrap .form-control-s { padding-left:34px; }
+.page-section { display:none; }
+.page-section.active { display:block; }
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; align-items:center; justify-content:center; z-index:999; }
+.modal-overlay.show { display:flex; }
+.modal-box { background:#fff; border-radius:16px; padding:28px; width:440px; max-width:95vw; max-height:90vh; overflow-y:auto; position:relative; }
+.modal-title { display:flex; align-items:center; gap:10px; margin-bottom:22px; }
+.modal-icon { width:36px; height:36px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:17px; background:var(--primary-light); color:var(--primary); }
+.modal-title h5 { font-weight:700; margin:0; font-size:16px; }
+.modal-close { position:absolute; top:16px; right:16px; background:none; border:none; font-size:18px; cursor:pointer; color:var(--text-muted); line-height:1; }
+.progress-bar-s { height:6px; background:var(--border); border-radius:99px; overflow:hidden; }
+.progress-fill { height:100%; border-radius:99px; background:var(--primary); transition:width .4s; }
+.toast-wrap { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
+.toast-item { background:#1a1f2e; color:#fff; padding:12px 16px; border-radius:10px; font-size:13px; font-weight:500; display:flex; align-items:center; gap:9px; animation: slideIn .25s ease; min-width:240px; }
+@keyframes slideIn { from{transform:translateY(10px);opacity:0} to{transform:translateY(0);opacity:1} }
+.weekend-badge { font-size:10px; background:#fef2f2; color:#dc2626; padding:2px 7px; border-radius:5px; font-weight:600; display:inline-flex; align-items:center; gap:3px; }
+.empty-state { text-align:center; padding:44px 20px; color:var(--text-muted); }
+.empty-state .es-icon { font-size:40px; margin-bottom:12px; display:block; opacity:.35; }
+.empty-state p { font-size:13px; margin:0; }
+.rekap-sum-card { border-radius:10px; padding:14px; margin-bottom:10px; display:flex; align-items:center; gap:12px; }
+.rs-icon { width:36px; height:36px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+.rs-label { font-size:11px; color:var(--text-muted); margin-bottom:2px; display:flex; align-items:center; gap:4px; }
+.rs-val { font-weight:700; font-size:16px; }
+.setting-section-title { font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:14px; display:flex; align-items:center; gap:6px; }
+.avatar-circle { width:28px; height:28px; border-radius:50%; background:var(--primary-light); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+@media(max-width:768px) {
+  .sidebar { width:58px; }
+  .sidebar-brand .logo-wrap span, .sidebar-brand small, .nav-link-s span, .nav-section-label, .sidebar-footer span { display:none; }
+  .sidebar-brand .logo-wrap { justify-content:center; }
+  .nav-link-s { justify-content:center; padding:10px; }
+  .main { margin-left:58px; }
+  .page-body { padding:16px; }
+  .topbar { padding:12px 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo-wrap">
+      <div class="logo-icon"><i class="bi bi-cash-coin" style="color:#fff;"></i></div>
+      <h5>KasKu</h5>
+    </div>
+    <small><i class="bi bi-mortarboard-fill" style="font-size:10px;"></i> Manajemen Kas Kelas</small>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Menu Utama</div>
+    <div class="nav-item-s"><button class="nav-link-s active" onclick="showPage('dashboard',this)"><i class="bi bi-speedometer2 ni"></i><span>Dashboard</span></button></div>
+    <div class="nav-item-s"><button class="nav-link-s" onclick="showPage('anggota',this)"><i class="bi bi-person-lines-fill ni"></i><span>Anggota</span></button></div>
+    <div class="nav-item-s"><button class="nav-link-s" onclick="showPage('iuran',this)"><i class="bi bi-cash-stack ni"></i><span>Iuran Masuk</span></button></div>
+    <div class="nav-item-s"><button class="nav-link-s" onclick="showPage('pengeluaran',this)"><i class="bi bi-cart3 ni"></i><span>Pengeluaran</span></button></div>
+    <div class="nav-section-label">Laporan</div>
+    <div class="nav-item-s"><button class="nav-link-s" onclick="showPage('tunggakan',this)"><i class="bi bi-hourglass-split ni"></i><span>Tunggakan</span></button></div>
+    <div class="nav-item-s"><button class="nav-link-s" onclick="showPage('rekap',this)"><i class="bi bi-graph-up-arrow ni"></i><span>Rekap Keuangan</span></button></div>
+    <div class="nav-section-label">Lainnya</div>
+    <div class="nav-item-s"><button class="nav-link-s" onclick="exportExcel()"><i class="bi bi-file-earmark-spreadsheet ni"></i><span>Export Excel</span></button></div>
+    <div class="nav-item-s"><button class="nav-link-s" onclick="showPage('pengaturan',this)"><i class="bi bi-sliders2 ni"></i><span>Pengaturan</span></button></div>
+  </nav>
+  <div class="sidebar-footer"><i class="bi bi-shield-check"></i><span>KasKu v1.0</span></div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-page-icon" id="topbarIcon"><i class="bi bi-speedometer2"></i></div>
+      <div>
+        <div class="topbar-title" id="pageTitle">Dashboard</div>
+        <div class="topbar-meta" id="pageSubtitle">Ringkasan kas kelas hari ini</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span id="topbarDate" style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:5px;"></span>
+      <span id="topbarKelas" style="font-size:12px;background:var(--primary-light);color:var(--primary);padding:4px 11px;border-radius:7px;font-weight:600;display:flex;align-items:center;gap:5px;"></span>
+    </div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page-section active">
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#e8f5ee;color:var(--primary)"><i class="bi bi-wallet2"></i></div>
+            <p class="stat-val" id="s-saldo">Rp 0</p>
+            <p class="stat-lbl"><i class="bi bi-piggy-bank"></i>Saldo Kas</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#dcfce7;color:#15803d"><i class="bi bi-arrow-down-circle-fill"></i></div>
+            <p class="stat-val" id="s-masuk">Rp 0</p>
+            <p class="stat-lbl"><i class="bi bi-cash"></i>Total Pemasukan</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fee2e2;color:#dc2626"><i class="bi bi-arrow-up-circle-fill"></i></div>
+            <p class="stat-val" id="s-keluar">Rp 0</p>
+            <p class="stat-lbl"><i class="bi bi-receipt"></i>Total Pengeluaran</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--accent-light);color:var(--accent)"><i class="bi bi-person-check-fill"></i></div>
+            <p class="stat-val" id="s-lunas">0/0</p>
+            <p class="stat-lbl"><i class="bi bi-patch-check"></i>Anggota Lunas</p>
+          </div>
+        </div>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-7">
+          <div class="card-box">
+            <div class="card-head">
+              <div class="card-head-left">
+                <div class="ch-icon" style="background:#e8f5ee;color:var(--primary)"><i class="bi bi-people-fill"></i></div>
+                <h6>Status Pembayaran Anggota</h6>
+              </div>
+            </div>
+            <div id="dash-anggota-list"></div>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div class="card-box">
+            <div class="card-head">
+              <div class="card-head-left">
+                <div class="ch-icon" style="background:#f0f9ff;color:#0369a1"><i class="bi bi-clock-history"></i></div>
+                <h6>Transaksi Terakhir</h6>
+              </div>
+            </div>
+            <div id="dash-transaksi-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANGGOTA -->
+    <div id="page-anggota" class="page-section">
+      <div class="card-box">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#e8f5ee;color:var(--primary)"><i class="bi bi-people-fill"></i></div>
+            <h6>Daftar Anggota Kelas</h6>
+          </div>
+          <button class="btn-primary-s" onclick="openModal('modal-tambah-anggota')"><i class="bi bi-person-plus-fill"></i> Tambah Anggota</button>
+        </div>
+        <table class="tbl">
+          <thead><tr>
+            <th><i class="bi bi-hash"></i>#</th>
+            <th><i class="bi bi-person"></i>Nama</th>
+            <th><i class="bi bi-credit-card"></i>NIM</th>
+            <th><i class="bi bi-patch-check"></i>Status Iuran</th>
+            <th><i class="bi bi-cash-coin"></i>Total Bayar</th>
+            <th><i class="bi bi-three-dots"></i>Aksi</th>
+          </tr></thead>
+          <tbody id="tbl-anggota"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- IURAN -->
+    <div id="page-iuran" class="page-section">
+      <div class="card-box mb-3">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#dcfce7;color:#15803d"><i class="bi bi-cash-stack"></i></div>
+            <h6>Catat Iuran Masuk</h6>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label-s"><i class="bi bi-person-badge"></i>Anggota</label>
+            <div class="input-icon-wrap"><i class="bi bi-search inp-ic"></i><select class="form-control-s" id="iuran-anggota"></select></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-s"><i class="bi bi-cash"></i>Jumlah (Rp)</label>
+            <div class="input-icon-wrap"><i class="bi bi-currency-exchange inp-ic"></i><input type="number" class="form-control-s" id="iuran-nominal" placeholder="cth: 5000"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-s"><i class="bi bi-calendar-event"></i>Tanggal <span id="weekend-warn" class="weekend-badge" style="display:none;"><i class="bi bi-moon-stars-fill"></i>Hari Libur</span></label>
+            <div class="input-icon-wrap"><i class="bi bi-calendar3 inp-ic"></i><input type="date" class="form-control-s" id="iuran-tanggal"></div>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label-s"><i class="bi bi-calendar-week"></i>Periode</label>
+            <div class="input-icon-wrap"><i class="bi bi-tag inp-ic"></i><input type="text" class="form-control-s" id="iuran-periode" placeholder="Minggu 1"></div>
+          </div>
+          <div class="col-12">
+            <label class="form-label-s"><i class="bi bi-chat-text"></i>Keterangan <span style="font-weight:400;color:var(--text-muted);font-size:11px;">(opsional)</span></label>
+            <div class="input-icon-wrap"><i class="bi bi-pencil inp-ic"></i><input type="text" class="form-control-s" id="iuran-ket" placeholder="cth: Iuran kas mingguan"></div>
+          </div>
+          <div class="col-12"><button class="btn-primary-s" onclick="tambahIuran()"><i class="bi bi-save2-fill"></i> Simpan Iuran</button></div>
+        </div>
+      </div>
+      <div class="card-box">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#f0fdf4;color:#15803d"><i class="bi bi-journal-check"></i></div>
+            <h6>Riwayat Iuran</h6>
+          </div>
+        </div>
+        <table class="tbl">
+          <thead><tr>
+            <th><i class="bi bi-hash"></i>#</th>
+            <th><i class="bi bi-calendar3"></i>Tanggal</th>
+            <th><i class="bi bi-person"></i>Anggota</th>
+            <th><i class="bi bi-calendar-week"></i>Periode</th>
+            <th><i class="bi bi-cash-coin"></i>Nominal</th>
+            <th><i class="bi bi-chat-square-text"></i>Keterangan</th>
+            <th><i class="bi bi-three-dots"></i>Aksi</th>
+          </tr></thead>
+          <tbody id="tbl-iuran"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PENGELUARAN -->
+    <div id="page-pengeluaran" class="page-section">
+      <div class="card-box mb-3">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#fee2e2;color:#dc2626"><i class="bi bi-cart3"></i></div>
+            <h6>Catat Pengeluaran</h6>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label-s"><i class="bi bi-bag-fill"></i>Nama Pengeluaran</label>
+            <div class="input-icon-wrap"><i class="bi bi-pencil-square inp-ic"></i><input type="text" class="form-control-s" id="kl-nama" placeholder="cth: Beli Spidol"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-s"><i class="bi bi-tags-fill"></i>Kategori</label>
+            <div class="input-icon-wrap"><i class="bi bi-grid-3x3-gap inp-ic"></i>
+              <select class="form-control-s" id="kl-kategori">
+                <option>ATK</option><option>Konsumsi</option><option>Dekorasi</option>
+                <option>Kegiatan</option><option>Sosial</option><option>Lain-lain</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label-s"><i class="bi bi-cash"></i>Jumlah (Rp)</label>
+            <div class="input-icon-wrap"><i class="bi bi-currency-exchange inp-ic"></i><input type="number" class="form-control-s" id="kl-nominal" placeholder="cth: 20000"></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label-s"><i class="bi bi-calendar-event"></i>Tanggal</label>
+            <div class="input-icon-wrap"><i class="bi bi-calendar3 inp-ic"></i><input type="date" class="form-control-s" id="kl-tanggal"></div>
+          </div>
+          <div class="col-12">
+            <label class="form-label-s"><i class="bi bi-chat-text"></i>Keterangan</label>
+            <div class="input-icon-wrap"><i class="bi bi-pencil inp-ic"></i><input type="text" class="form-control-s" id="kl-ket" placeholder="cth: Untuk ujian tengah semester"></div>
+          </div>
+          <div class="col-12"><button class="btn-primary-s" onclick="tambahPengeluaran()"><i class="bi bi-save2-fill"></i> Simpan Pengeluaran</button></div>
+        </div>
+      </div>
+      <div class="card-box">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#fef2f2;color:#dc2626"><i class="bi bi-receipt-cutoff"></i></div>
+            <h6>Riwayat Pengeluaran</h6>
+          </div>
+        </div>
+        <table class="tbl">
+          <thead><tr>
+            <th><i class="bi bi-hash"></i>#</th>
+            <th><i class="bi bi-calendar3"></i>Tanggal</th>
+            <th><i class="bi bi-bag"></i>Nama</th>
+            <th><i class="bi bi-tags"></i>Kategori</th>
+            <th><i class="bi bi-cash-coin"></i>Nominal</th>
+            <th><i class="bi bi-chat-square-text"></i>Keterangan</th>
+            <th><i class="bi bi-three-dots"></i>Aksi</th>
+          </tr></thead>
+          <tbody id="tbl-pengeluaran"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TUNGGAKAN -->
+    <div id="page-tunggakan" class="page-section">
+      <div class="card-box">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#fff8e7;color:#b45309"><i class="bi bi-hourglass-split"></i></div>
+            <h6>Status Tunggakan Anggota</h6>
+          </div>
+          <span id="tunggakan-count" style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:5px;"></span>
+        </div>
+        <table class="tbl">
+          <thead><tr>
+            <th><i class="bi bi-hash"></i>#</th>
+            <th><i class="bi bi-person"></i>Nama</th>
+            <th><i class="bi bi-credit-card"></i>NIM</th>
+            <th><i class="bi bi-bullseye"></i>Wajib Bayar</th>
+            <th><i class="bi bi-check2-circle"></i>Sudah Bayar</th>
+            <th><i class="bi bi-exclamation-diamond"></i>Sisa Tunggakan</th>
+            <th><i class="bi bi-patch-check"></i>Status</th>
+          </tr></thead>
+          <tbody id="tbl-tunggakan"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- REKAP -->
+    <div id="page-rekap" class="page-section">
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <div class="card-box h-100">
+            <div class="card-head">
+              <div class="card-head-left">
+                <div class="ch-icon" style="background:#f3f4f6;color:#374151"><i class="bi bi-funnel-fill"></i></div>
+                <h6>Filter & Ringkasan</h6>
+              </div>
+            </div>
+            <label class="form-label-s" style="margin-bottom:6px;"><i class="bi bi-calendar-month"></i>Pilih Bulan</label>
+            <div class="input-icon-wrap"><i class="bi bi-calendar3 inp-ic"></i>
+              <select class="form-control-s" id="rekap-bulan" onchange="renderRekap()"><option value="">Semua Bulan</option></select>
+            </div>
+            <div id="rekap-summary" style="margin-top:16px;"></div>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="card-box">
+            <div class="card-head">
+              <div class="card-head-left">
+                <div class="ch-icon" style="background:#fff8e7;color:#b45309"><i class="bi bi-pie-chart-fill"></i></div>
+                <h6>Rekap Pengeluaran per Kategori</h6>
+              </div>
+            </div>
+            <div id="rekap-kategori"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-box">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#f0f9ff;color:#0369a1"><i class="bi bi-journal-text"></i></div>
+            <h6>Buku Kas — Semua Transaksi</h6>
+          </div>
+        </div>
+        <table class="tbl">
+          <thead><tr>
+            <th><i class="bi bi-calendar3"></i>Tanggal</th>
+            <th><i class="bi bi-chat-square-text"></i>Keterangan</th>
+            <th><i class="bi bi-arrow-left-right"></i>Jenis</th>
+            <th><i class="bi bi-arrow-down-circle"></i>Pemasukan</th>
+            <th><i class="bi bi-arrow-up-circle"></i>Pengeluaran</th>
+            <th><i class="bi bi-wallet2"></i>Saldo</th>
+          </tr></thead>
+          <tbody id="tbl-rekap-all"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PENGATURAN -->
+    <div id="page-pengaturan" class="page-section">
+      <div class="card-box" style="max-width:540px;">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="ch-icon" style="background:#f3f4f6;color:#374151"><i class="bi bi-sliders2-vertical"></i></div>
+            <h6>Pengaturan Kelas</h6>
+          </div>
+        </div>
+        <div class="setting-section-title"><i class="bi bi-info-circle"></i>Identitas Kelas</div>
+        <div class="row g-3 mb-4">
+          <div class="col-12">
+            <label class="form-label-s"><i class="bi bi-building"></i>Nama Kelas</label>
+            <div class="input-icon-wrap"><i class="bi bi-mortarboard inp-ic"></i><input type="text" class="form-control-s" id="set-kelas" placeholder="cth: TIF-A 2023"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label-s"><i class="bi bi-calendar-range"></i>Tahun Akademik</label>
+            <div class="input-icon-wrap"><i class="bi bi-calendar2 inp-ic"></i><input type="text" class="form-control-s" id="set-tahun" placeholder="cth: 2024/2025"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label-s"><i class="bi bi-person-workspace"></i>Bendahara</label>
+            <div class="input-icon-wrap"><i class="bi bi-person-badge inp-ic"></i><input type="text" class="form-control-s" id="set-bendahara" placeholder="Nama bendahara"></div>
+          </div>
+        </div>
+        <div class="setting-section-title"><i class="bi bi-cash-coin"></i>Keuangan</div>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label-s"><i class="bi bi-calendar-week"></i>Iuran per Periode (Rp)</label>
+            <div class="input-icon-wrap"><i class="bi bi-cash inp-ic"></i><input type="number" class="form-control-s" id="set-iuran" placeholder="cth: 5000"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label-s"><i class="bi bi-bank"></i>Saldo Awal (Rp)</label>
+            <div class="input-icon-wrap"><i class="bi bi-wallet inp-ic"></i><input type="number" class="form-control-s" id="set-saldo-awal" placeholder="0"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn-primary-s" onclick="simpanPengaturan()"><i class="bi bi-floppy2-fill"></i> Simpan Pengaturan</button>
+          <button class="btn-outline-s" onclick="resetData()" style="color:#dc2626;border-color:#fecaca;"><i class="bi bi-trash3-fill"></i> Reset Semua Data</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL Tambah Anggota -->
+<div class="modal-overlay" id="modal-tambah-anggota">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-tambah-anggota')"><i class="bi bi-x-lg"></i></button>
+    <div class="modal-title">
+      <div class="modal-icon"><i class="bi bi-person-plus-fill"></i></div>
+      <h5>Tambah Anggota Baru</h5>
+    </div>
+    <div class="mb-3">
+      <label class="form-label-s"><i class="bi bi-person-fill"></i>Nama Lengkap</label>
+      <div class="input-icon-wrap"><i class="bi bi-person inp-ic"></i><input type="text" class="form-control-s" id="m-nama" placeholder="cth: Budi Santoso"></div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label-s"><i class="bi bi-credit-card-2-front-fill"></i>NIM</label>
+      <div class="input-icon-wrap"><i class="bi bi-123 inp-ic"></i><input type="text" class="form-control-s" id="m-nim" placeholder="cth: 2023001"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:22px;">
+      <button class="btn-primary-s" onclick="tambahAnggota()"><i class="bi bi-save2-fill"></i> Simpan</button>
+      <button class="btn-outline-s" onclick="closeModal('modal-tambah-anggota')"><i class="bi bi-x-circle"></i> Batal</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const DB_KEY='kasku_v1';
+function loadDB(){const r=localStorage.getItem(DB_KEY);if(r)return JSON.parse(r);return{pengaturan:{kelas:'',tahun:'',bendahara:'',iuran_mingguan:5000,saldo_awal:0},anggota:[],iuran:[],pengeluaran:[]};}
+function saveDB(db){localStorage.setItem(DB_KEY,JSON.stringify(db));}
+let db=loadDB();
+
+function fmt(n){return'Rp '+(Number(n)||0).toLocaleString('id-ID');}
+function today(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function fmtDate(s){if(!s)return'—';return new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});}
+function isWeekend(s){if(!s)return false;const d=new Date(s+'T00:00:00');return d.getDay()===0||d.getDay()===6;}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function toast(msg,type='success'){
+  const wrap=document.getElementById('toast-wrap');const el=document.createElement('div');el.className='toast-item';
+  const icon=type==='success'?'check-circle-fill':'exclamation-triangle-fill';const color=type==='success'?'#4ade80':'#f87171';
+  el.innerHTML=`<i class="bi bi-${icon}" style="color:${color};font-size:15px;flex-shrink:0;"></i><span>${msg}</span>`;
+  wrap.appendChild(el);setTimeout(()=>el.remove(),3200);
+}
+
+const pageMeta={
+  dashboard:['Dashboard','Ringkasan kas kelas hari ini','bi-speedometer2'],
+  anggota:['Anggota Kelas','Kelola daftar anggota kelas','bi-person-lines-fill'],
+  iuran:['Iuran Masuk','Catat pembayaran iuran masuk','bi-cash-stack'],
+  pengeluaran:['Pengeluaran','Catat penggunaan kas kelas','bi-cart3'],
+  tunggakan:['Status Tunggakan','Pantau siapa yang belum melunasi iuran','bi-hourglass-split'],
+  rekap:['Rekap Keuangan','Laporan keuangan lengkap','bi-graph-up-arrow'],
+  pengaturan:['Pengaturan','Konfigurasi sistem kas kelas','bi-sliders2']
+};
+
+function showPage(name,btn){
+  document.querySelectorAll('.page-section').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-link-s').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(btn)btn.classList.add('active');
+  const[title,sub,icon]=pageMeta[name]||['','','bi-circle'];
+  document.getElementById('pageTitle').textContent=title;
+  document.getElementById('pageSubtitle').textContent=sub;
+  document.getElementById('topbarIcon').innerHTML=`<i class="bi ${icon}"></i>`;
+  renderPage(name);
+}
+function renderPage(name){
+  if(name==='dashboard')renderDashboard();
+  if(name==='anggota')renderAnggota();
+  if(name==='iuran')renderIuran();
+  if(name==='pengeluaran')renderPengeluaran();
+  if(name==='tunggakan')renderTunggakan();
+  if(name==='rekap')renderRekap();
+  if(name==='pengaturan')renderPengaturan();
+}
+
+function renderDashboard(){
+  const totalMasuk=db.iuran.reduce((s,i)=>s+Number(i.nominal),0);
+  const totalKeluar=db.pengeluaran.reduce((s,i)=>s+Number(i.nominal),0);
+  const saldo=Number(db.pengaturan.saldo_awal||0)+totalMasuk-totalKeluar;
+  const lunas=db.anggota.filter(a=>{const bayar=db.iuran.filter(i=>i.anggota_id===a.id).reduce((s,i)=>s+Number(i.nominal),0);return bayar>=Number(db.pengaturan.iuran_mingguan||0);}).length;
+  document.getElementById('s-saldo').textContent=fmt(saldo);
+  document.getElementById('s-masuk').textContent=fmt(totalMasuk);
+  document.getElementById('s-keluar').textContent=fmt(totalKeluar);
+  document.getElementById('s-lunas').textContent=`${lunas}/${db.anggota.length}`;
+  const cont=document.getElementById('dash-anggota-list');
+  if(!db.anggota.length){cont.innerHTML='<div class="empty-state"><i class="bi bi-people es-icon"></i><p>Belum ada anggota terdaftar</p></div>';return;}
+  cont.innerHTML=db.anggota.slice(0,8).map(a=>{
+    const bayar=db.iuran.filter(i=>i.anggota_id===a.id).reduce((s,i)=>s+Number(i.nominal),0);
+    const target=Number(db.pengaturan.iuran_mingguan||0);const pct=target?Math.min(100,Math.round(bayar/target*100)):0;
+    const color=pct>=100?'var(--primary)':pct>0?'var(--accent)':'#dc2626';
+    return`<div style="margin-bottom:13px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+      <span style="font-size:13px;font-weight:500;display:flex;align-items:center;gap:7px;">
+        <span style="width:24px;height:24px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">${a.nama.charAt(0).toUpperCase()}</span>${a.nama}
+      </span>
+      <span style="font-size:12px;color:var(--text-muted);">${fmt(bayar)}</span>
+    </div><div class="progress-bar-s"><div class="progress-fill" style="width:${pct}%;background:${color};"></div></div></div>`;
+  }).join('');
+  const all=[...db.iuran.map(i=>({...i,jenis:'masuk',nama:(db.anggota.find(a=>a.id===i.anggota_id)||{}).nama||'?'})),...db.pengeluaran.map(i=>({...i,jenis:'keluar'}))].sort((a,b)=>b.tanggal.localeCompare(a.tanggal)).slice(0,6);
+  const tc=document.getElementById('dash-transaksi-list');
+  if(!all.length){tc.innerHTML='<div class="empty-state"><i class="bi bi-inbox es-icon"></i><p>Belum ada transaksi</p></div>';return;}
+  tc.innerHTML=all.map(t=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);">
+    <div style="display:flex;align-items:center;gap:9px;">
+      <div style="width:30px;height:30px;border-radius:8px;background:${t.jenis==='masuk'?'#dcfce7':'#fee2e2'};display:flex;align-items:center;justify-content:center;">
+        <i class="bi bi-${t.jenis==='masuk'?'arrow-down-short':'arrow-up-short'}" style="color:${t.jenis==='masuk'?'#15803d':'#dc2626'};font-size:20px;line-height:1;"></i>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:500;">${t.jenis==='masuk'?t.nama:(t.nama||t.keterangan||'—')}</div>
+        <div style="font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:3px;"><i class="bi bi-calendar3" style="font-size:10px;"></i>${fmtDate(t.tanggal)}</div>
+      </div>
+    </div>
+    <div style="font-weight:700;font-size:13px;color:${t.jenis==='masuk'?'#15803d':'#dc2626'};">${t.jenis==='masuk'?'+':'−'}${fmt(t.nominal)}</div>
+  </div>`).join('');
+}
+
+function renderAnggota(){
+  const tbody=document.getElementById('tbl-anggota');
+  if(!db.anggota.length){tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state"><i class="bi bi-person-x es-icon"></i><p>Belum ada anggota. Klik "Tambah Anggota" untuk memulai.</p></div></td></tr>`;return;}
+  tbody.innerHTML=db.anggota.map((a,i)=>{
+    const bayar=db.iuran.filter(x=>x.anggota_id===a.id).reduce((s,x)=>s+Number(x.nominal),0);
+    const target=Number(db.pengaturan.iuran_mingguan||0);
+    let badge='';
+    if(bayar===0)badge=`<span class="badge-belum"><i class="bi bi-x-circle-fill"></i>Belum Bayar</span>`;
+    else if(bayar>=target)badge=`<span class="badge-lunas"><i class="bi bi-check-circle-fill"></i>Lunas</span>`;
+    else badge=`<span class="badge-sebagian"><i class="bi bi-clock-fill"></i>Sebagian</span>`;
+    return`<tr>
+      <td style="color:var(--text-muted);font-size:12px;">${i+1}</td>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar-circle">${a.nama.charAt(0).toUpperCase()}</div><span style="font-weight:500;">${a.nama}</span></div></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-muted);">${a.nim||'—'}</td>
+      <td>${badge}</td>
+      <td style="font-weight:600;color:var(--primary);">${fmt(bayar)}</td>
+      <td><button class="btn-danger-s" onclick="hapusAnggota('${a.id}')"><i class="bi bi-trash3"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+function tambahAnggota(){
+  const nama=document.getElementById('m-nama').value.trim();const nim=document.getElementById('m-nim').value.trim();
+  if(!nama){toast('Nama wajib diisi','error');return;}
+  db.anggota.push({id:uid(),nama,nim});saveDB(db);
+  document.getElementById('m-nama').value='';document.getElementById('m-nim').value='';
+  closeModal('modal-tambah-anggota');renderAnggota();updateIuranSelect();
+  toast(`${nama} berhasil ditambahkan`);
+}
+function hapusAnggota(id){
+  if(!confirm('Hapus anggota ini? Data iurannya juga akan terhapus.'))return;
+  db.anggota=db.anggota.filter(a=>a.id!==id);db.iuran=db.iuran.filter(i=>i.anggota_id!==id);
+  saveDB(db);renderAnggota();updateIuranSelect();toast('Anggota berhasil dihapus');
+}
+
+function updateIuranSelect(){
+  const sel=document.getElementById('iuran-anggota');if(!sel)return;
+  sel.innerHTML='<option value="">— Pilih Anggota —</option>'+db.anggota.map(a=>`<option value="${a.id}">${a.nama}</option>`).join('');
+}
+function renderIuran(){
+  updateIuranSelect();
+  if(!document.getElementById('iuran-tanggal').value)document.getElementById('iuran-tanggal').value=today();
+  const tbody=document.getElementById('tbl-iuran');
+  const sorted=[...db.iuran].sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+  if(!sorted.length){tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><i class="bi bi-cash-coin es-icon"></i><p>Belum ada data iuran masuk</p></div></td></tr>`;return;}
+  tbody.innerHTML=sorted.map((it,i)=>{
+    const nama=(db.anggota.find(a=>a.id===it.anggota_id)||{}).nama||'—';
+    return`<tr>
+      <td style="color:var(--text-muted);font-size:12px;">${i+1}</td>
+      <td><span style="display:flex;align-items:center;gap:5px;color:var(--text-muted);font-size:13px;"><i class="bi bi-calendar3" style="font-size:11px;"></i>${fmtDate(it.tanggal)}</span></td>
+      <td><div style="display:flex;align-items:center;gap:7px;"><div class="avatar-circle" style="width:24px;height:24px;font-size:11px;">${nama.charAt(0)}</div><span style="font-weight:500;">${nama}</span></div></td>
+      <td><span style="background:var(--primary-light);color:var(--primary);padding:2px 8px;border-radius:5px;font-size:12px;display:inline-flex;align-items:center;gap:3px;"><i class="bi bi-calendar-week" style="font-size:11px;"></i>${it.periode||'—'}</span></td>
+      <td style="font-weight:700;color:#15803d;font-family:'JetBrains Mono',monospace;font-size:13px;">${fmt(it.nominal)}</td>
+      <td style="color:var(--text-muted);font-size:12px;">${it.keterangan||'—'}</td>
+      <td><button class="btn-danger-s" onclick="hapusIuran('${it.id}')"><i class="bi bi-trash3"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const tgl=document.getElementById('iuran-tanggal');
+  if(tgl)tgl.addEventListener('change',function(){document.getElementById('weekend-warn').style.display=isWeekend(this.value)?'inline-flex':'none';});
+});
+function tambahIuran(){
+  const anggota_id=document.getElementById('iuran-anggota').value;
+  const nominal=Number(document.getElementById('iuran-nominal').value);
+  const tanggal=document.getElementById('iuran-tanggal').value;
+  const periode=document.getElementById('iuran-periode').value.trim();
+  const keterangan=document.getElementById('iuran-ket').value.trim();
+  if(!anggota_id){toast('Pilih anggota terlebih dahulu','error');return;}
+  if(!nominal||nominal<=0){toast('Nominal harus diisi','error');return;}
+  if(!tanggal){toast('Tanggal wajib diisi','error');return;}
+  if(isWeekend(tanggal)&&!confirm('Tanggal ini adalah hari Sabtu/Minggu. Tetap simpan?'))return;
+  db.iuran.push({id:uid(),anggota_id,nominal,tanggal,periode,keterangan});saveDB(db);
+  document.getElementById('iuran-nominal').value='';document.getElementById('iuran-ket').value='';
+  renderIuran();toast('Iuran berhasil dicatat');
+}
+function hapusIuran(id){if(!confirm('Hapus data iuran ini?'))return;db.iuran=db.iuran.filter(i=>i.id!==id);saveDB(db);renderIuran();toast('Data iuran dihapus');}
+
+function renderPengeluaran(){
+  if(!document.getElementById('kl-tanggal').value)document.getElementById('kl-tanggal').value=today();
+  const tbody=document.getElementById('tbl-pengeluaran');
+  const sorted=[...db.pengeluaran].sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+  if(!sorted.length){tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><i class="bi bi-cart-x es-icon"></i><p>Belum ada data pengeluaran</p></div></td></tr>`;return;}
+  const katIcon={'ATK':'bi-pencil-fill','Konsumsi':'bi-cup-hot-fill','Dekorasi':'bi-stars','Kegiatan':'bi-calendar-event-fill','Sosial':'bi-heart-fill','Lain-lain':'bi-three-dots'};
+  tbody.innerHTML=sorted.map((it,i)=>{const ic=katIcon[it.kategori]||'bi-tag-fill';return`<tr>
+    <td style="color:var(--text-muted);font-size:12px;">${i+1}</td>
+    <td><span style="display:flex;align-items:center;gap:5px;color:var(--text-muted);font-size:13px;"><i class="bi bi-calendar3" style="font-size:11px;"></i>${fmtDate(it.tanggal)}</span></td>
+    <td style="font-weight:500;">${it.nama}</td>
+    <td><span class="kat-badge"><i class="bi ${ic}" style="font-size:11px;"></i>${it.kategori}</span></td>
+    <td style="font-weight:700;color:#dc2626;font-family:'JetBrains Mono',monospace;font-size:13px;">${fmt(it.nominal)}</td>
+    <td style="color:var(--text-muted);font-size:12px;">${it.keterangan||'—'}</td>
+    <td><button class="btn-danger-s" onclick="hapusPengeluaran('${it.id}')"><i class="bi bi-trash3"></i></button></td>
+  </tr>`;}).join('');
+}
+function tambahPengeluaran(){
+  const nama=document.getElementById('kl-nama').value.trim();const kategori=document.getElementById('kl-kategori').value;
+  const nominal=Number(document.getElementById('kl-nominal').value);const tanggal=document.getElementById('kl-tanggal').value;
+  const keterangan=document.getElementById('kl-ket').value.trim();
+  if(!nama){toast('Nama pengeluaran wajib diisi','error');return;}
+  if(!nominal||nominal<=0){toast('Nominal harus diisi','error');return;}
+  if(!tanggal){toast('Tanggal wajib diisi','error');return;}
+  db.pengeluaran.push({id:uid(),nama,kategori,nominal,tanggal,keterangan});saveDB(db);
+  document.getElementById('kl-nama').value='';document.getElementById('kl-nominal').value='';document.getElementById('kl-ket').value='';
+  renderPengeluaran();toast('Pengeluaran berhasil dicatat');
+}
+function hapusPengeluaran(id){if(!confirm('Hapus data pengeluaran ini?'))return;db.pengeluaran=db.pengeluaran.filter(i=>i.id!==id);saveDB(db);renderPengeluaran();toast('Data pengeluaran dihapus');}
+
+function renderTunggakan(){
+  const target=Number(db.pengaturan.iuran_mingguan||0);const tbody=document.getElementById('tbl-tunggakan');
+  if(!db.anggota.length){tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><i class="bi bi-people es-icon"></i><p>Belum ada anggota terdaftar</p></div></td></tr>`;return;}
+  let cnt=0;
+  tbody.innerHTML=db.anggota.map((a,i)=>{
+    const bayar=db.iuran.filter(x=>x.anggota_id===a.id).reduce((s,x)=>s+Number(x.nominal),0);
+    const sisa=Math.max(0,target-bayar);if(sisa>0)cnt++;
+    let badge='';
+    if(bayar===0)badge=`<span class="badge-belum"><i class="bi bi-x-circle-fill"></i>Belum Bayar</span>`;
+    else if(sisa===0)badge=`<span class="badge-lunas"><i class="bi bi-check-circle-fill"></i>Lunas</span>`;
+    else badge=`<span class="badge-sebagian"><i class="bi bi-clock-fill"></i>Kurang</span>`;
+    return`<tr>
+      <td style="color:var(--text-muted);font-size:12px;">${i+1}</td>
+      <td style="font-weight:500;">${a.nama}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-muted);">${a.nim||'—'}</td>
+      <td>${fmt(target)}</td><td style="color:#15803d;font-weight:500;">${fmt(bayar)}</td>
+      <td style="font-weight:700;color:${sisa>0?'#dc2626':'#15803d'};">${sisa>0?`<span style="display:flex;align-items:center;gap:5px;"><i class="bi bi-exclamation-triangle-fill" style="font-size:12px;"></i>${fmt(sisa)}</span>`:`<span style="display:flex;align-items:center;gap:4px;"><i class="bi bi-check2-all"></i>Lunas</span>`}</td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('tunggakan-count').innerHTML=`<i class="bi bi-exclamation-circle-fill" style="color:#b45309;"></i>${cnt} anggota memiliki tunggakan`;
+}
+
+function renderRekap(){
+  const months=new Set();[...db.iuran,...db.pengeluaran].forEach(t=>{if(t.tanggal)months.add(t.tanggal.slice(0,7));});
+  const sel=document.getElementById('rekap-bulan');const cur=sel.value;
+  sel.innerHTML='<option value="">Semua Bulan</option>'+[...months].sort().reverse().map(m=>`<option value="${m}"${m===cur?' selected':''}>${m}</option>`).join('');
+  const fB=sel.value;const ff=t=>!fB||t.tanggal.startsWith(fB);
+  const iF=db.iuran.filter(ff);const kF=db.pengeluaran.filter(ff);
+  const tM=iF.reduce((s,i)=>s+Number(i.nominal),0);const tK=kF.reduce((s,i)=>s+Number(i.nominal),0);
+  const saldo=Number(db.pengaturan.saldo_awal||0)+tM-tK;
+  document.getElementById('rekap-summary').innerHTML=`
+    <div class="rekap-sum-card" style="background:var(--success-soft);">
+      <div class="rs-icon" style="background:#dcfce7;color:#15803d;"><i class="bi bi-arrow-down-circle-fill"></i></div>
+      <div><div class="rs-label"><i class="bi bi-cash"></i>Total Pemasukan</div><div class="rs-val" style="color:#15803d;">${fmt(tM)}</div></div>
+    </div>
+    <div class="rekap-sum-card" style="background:var(--danger-soft);">
+      <div class="rs-icon" style="background:#fee2e2;color:#dc2626;"><i class="bi bi-arrow-up-circle-fill"></i></div>
+      <div><div class="rs-label"><i class="bi bi-receipt"></i>Total Pengeluaran</div><div class="rs-val" style="color:#dc2626;">${fmt(tK)}</div></div>
+    </div>
+    <div class="rekap-sum-card" style="background:var(--primary-light);">
+      <div class="rs-icon" style="background:#e8f5ee;color:var(--primary);"><i class="bi bi-wallet2"></i></div>
+      <div><div class="rs-label"><i class="bi bi-piggy-bank"></i>Saldo Bersih</div><div class="rs-val" style="color:var(--primary);">${fmt(saldo)}</div></div>
+    </div>`;
+  const katIcon={'ATK':'bi-pencil-fill','Konsumsi':'bi-cup-hot-fill','Dekorasi':'bi-stars','Kegiatan':'bi-calendar-event-fill','Sosial':'bi-heart-fill','Lain-lain':'bi-three-dots'};
+  const katMap={};kF.forEach(k=>{katMap[k.kategori]=(katMap[k.kategori]||0)+Number(k.nominal);});
+  const katHtml=Object.keys(katMap).length?Object.entries(katMap).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{
+    const pct=tK?Math.round(v/tK*100):0;const ic=katIcon[k]||'bi-tag-fill';
+    return`<div style="margin-bottom:13px;"><div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:5px;">
+      <span style="font-weight:500;display:flex;align-items:center;gap:6px;"><i class="bi ${ic}" style="font-size:13px;color:var(--accent);"></i>${k}</span>
+      <span style="color:var(--text-muted);">${fmt(v)} <span style="background:#f3f4f6;padding:1px 7px;border-radius:4px;font-size:11px;">${pct}%</span></span>
+    </div><div class="progress-bar-s"><div class="progress-fill" style="width:${pct}%;background:var(--accent);"></div></div></div>`;
+  }).join(''):'<div style="color:var(--text-muted);font-size:13px;display:flex;align-items:center;gap:6px;"><i class="bi bi-inbox"></i>Belum ada pengeluaran</div>';
+  document.getElementById('rekap-kategori').innerHTML=katHtml;
+  const all=[
+    ...iF.map(i=>({tanggal:i.tanggal,ket:((db.anggota.find(a=>a.id===i.anggota_id)||{}).nama||'?')+' — '+(i.keterangan||'Iuran'),jenis:'masuk',nominal:Number(i.nominal)})),
+    ...kF.map(k=>({tanggal:k.tanggal,ket:k.nama+' ('+k.kategori+')',jenis:'keluar',nominal:Number(k.nominal)}))
+  ].sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
+  let running=Number(db.pengaturan.saldo_awal||0);
+  const tbody=document.getElementById('tbl-rekap-all');
+  if(!all.length){tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state"><i class="bi bi-journal-x es-icon"></i><p>Belum ada transaksi tercatat</p></div></td></tr>`;return;}
+  tbody.innerHTML=all.map(t=>{
+    if(t.jenis==='masuk')running+=t.nominal;else running-=t.nominal;
+    return`<tr>
+      <td style="color:var(--text-muted);font-size:12.5px;white-space:nowrap;"><span style="display:flex;align-items:center;gap:4px;"><i class="bi bi-calendar3" style="font-size:11px;"></i>${fmtDate(t.tanggal)}</span></td>
+      <td style="font-size:13px;">${t.ket}</td>
+      <td>${t.jenis==='masuk'?'<span class="badge-masuk"><i class="bi bi-arrow-down-short" style="font-size:15px;"></i>Pemasukan</span>':'<span class="badge-keluar"><i class="bi bi-arrow-up-short" style="font-size:15px;"></i>Pengeluaran</span>'}</td>
+      <td style="color:#15803d;font-weight:600;font-family:'JetBrains Mono',monospace;font-size:12.5px;">${t.jenis==='masuk'?fmt(t.nominal):'—'}</td>
+      <td style="color:#dc2626;font-weight:600;font-family:'JetBrains Mono',monospace;font-size:12.5px;">${t.jenis==='keluar'?fmt(t.nominal):'—'}</td>
+      <td style="font-weight:700;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--primary);">${fmt(running)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderPengaturan(){
+  const p=db.pengaturan;
+  document.getElementById('set-kelas').value=p.kelas||'';document.getElementById('set-tahun').value=p.tahun||'';
+  document.getElementById('set-bendahara').value=p.bendahara||'';document.getElementById('set-iuran').value=p.iuran_mingguan||5000;
+  document.getElementById('set-saldo-awal').value=p.saldo_awal||0;
+}
+function simpanPengaturan(){
+  db.pengaturan={kelas:document.getElementById('set-kelas').value,tahun:document.getElementById('set-tahun').value,bendahara:document.getElementById('set-bendahara').value,iuran_mingguan:Number(document.getElementById('set-iuran').value)||0,saldo_awal:Number(document.getElementById('set-saldo-awal').value)||0};
+  saveDB(db);updateTopbar();toast('Pengaturan berhasil disimpan');
+}
+function resetData(){if(!confirm('PERHATIAN: Semua data akan dihapus permanen. Lanjutkan?'))return;localStorage.removeItem(DB_KEY);db=loadDB();toast('Semua data telah direset');renderPage('pengaturan');}
+
+function exportExcel(){
+  if(!db.anggota.length&&!db.iuran.length&&!db.pengeluaran.length){toast('Tidak ada data untuk diekspor','error');return;}
+  const wb=XLSX.utils.book_new();const p=db.pengaturan;
+  const totalM=db.iuran.reduce((s,i)=>s+Number(i.nominal),0);const totalK=db.pengeluaran.reduce((s,i)=>s+Number(i.nominal),0);
+  const saldo=Number(p.saldo_awal||0)+totalM-totalK;
+  const ws1=XLSX.utils.aoa_to_sheet([['LAPORAN KAS KELAS'],['Kelas',p.kelas||'—','','Tanggal Cetak',new Date().toLocaleDateString('id-ID')],['Tahun Akademik',p.tahun||'—','','Bendahara',p.bendahara||'—'],[],['Saldo Awal',p.saldo_awal||0],['Total Pemasukan',totalM],['Total Pengeluaran',totalK],['Saldo Akhir',saldo]]);
+  ws1['!cols']=[{wch:22},{wch:18},{wch:5},{wch:18},{wch:18}];XLSX.utils.book_append_sheet(wb,ws1,'Ringkasan');
+  const iRows=[['No','Tanggal','Nama Anggota','NIM','Periode','Nominal','Keterangan']];
+  db.iuran.sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).forEach((it,i)=>{const a=db.anggota.find(x=>x.id===it.anggota_id)||{};iRows.push([i+1,it.tanggal,a.nama||'—',a.nim||'—',it.periode||'—',Number(it.nominal),it.keterangan||'—']);});
+  iRows.push(['','','','','TOTAL',totalM,'']);const ws2=XLSX.utils.aoa_to_sheet(iRows);ws2['!cols']=[{wch:5},{wch:14},{wch:22},{wch:14},{wch:12},{wch:16},{wch:25}];XLSX.utils.book_append_sheet(wb,ws2,'Iuran Masuk');
+  const kRows=[['No','Tanggal','Nama Pengeluaran','Kategori','Nominal','Keterangan']];
+  db.pengeluaran.sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).forEach((it,i)=>{kRows.push([i+1,it.tanggal,it.nama,it.kategori,Number(it.nominal),it.keterangan||'—']);});
+  kRows.push(['','','','TOTAL',totalK,'']);const ws3=XLSX.utils.aoa_to_sheet(kRows);ws3['!cols']=[{wch:5},{wch:14},{wch:25},{wch:14},{wch:16},{wch:25}];XLSX.utils.book_append_sheet(wb,ws3,'Pengeluaran');
+  const target=Number(p.iuran_mingguan||0);const aRows=[['No','Nama','NIM','Target Bayar','Sudah Bayar','Sisa','Status']];
+  db.anggota.forEach((a,i)=>{const bayar=db.iuran.filter(x=>x.anggota_id===a.id).reduce((s,x)=>s+Number(x.nominal),0);const sisa=Math.max(0,target-bayar);aRows.push([i+1,a.nama,a.nim,target,bayar,sisa,sisa===0?'Lunas':bayar===0?'Belum Bayar':'Kurang']);});
+  const ws4=XLSX.utils.aoa_to_sheet(aRows);ws4['!cols']=[{wch:5},{wch:22},{wch:14},{wch:16},{wch:16},{wch:14},{wch:14}];XLSX.utils.book_append_sheet(wb,ws4,'Status Anggota');
+  const bRows=[['Tanggal','Keterangan','Pemasukan','Pengeluaran','Saldo']];let running=Number(p.saldo_awal||0);
+  const all=[...db.iuran.map(i=>({tanggal:i.tanggal,ket:(db.anggota.find(a=>a.id===i.anggota_id)||{}).nama+' - '+(i.keterangan||'Iuran'),masuk:Number(i.nominal),keluar:0})),...db.pengeluaran.map(k=>({tanggal:k.tanggal,ket:k.nama+' ('+k.kategori+')',masuk:0,keluar:Number(k.nominal)}))].sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
+  all.forEach(t=>{running+=t.masuk-t.keluar;bRows.push([t.tanggal,t.ket,t.masuk||'',t.keluar||'',running]);});
+  const ws5=XLSX.utils.aoa_to_sheet(bRows);ws5['!cols']=[{wch:14},{wch:35},{wch:18},{wch:18},{wch:18}];XLSX.utils.book_append_sheet(wb,ws5,'Buku Kas');
+  const fname=`LaporanKas_${p.kelas||'Kelas'}_${new Date().toISOString().slice(0,10)}.xlsx`;
+  XLSX.writeFile(wb,fname);toast(`${fname} berhasil diunduh`);
+}
+
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+document.addEventListener('click',e=>{if(e.target.classList.contains('modal-overlay'))e.target.classList.remove('show');});
+function updateTopbar(){
+  const d=new Date();
+  document.getElementById('topbarDate').innerHTML=`<i class="bi bi-calendar3" style="font-size:12px;"></i>${d.toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}`;
+  document.getElementById('topbarKelas').innerHTML=`<i class="bi bi-mortarboard"></i>${db.pengaturan.kelas||'Atur Kelas'}`;
+}
+updateTopbar();renderDashboard();
+setTimeout(()=>{const ti=document.getElementById('iuran-tanggal');const tk=document.getElementById('kl-tanggal');if(ti&&!ti.value)ti.value=today();if(tk&&!tk.value)tk.value=today();},100);
+</script>
+</body>
+</html>

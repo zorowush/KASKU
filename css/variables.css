@@ -1,0 +1,30 @@
+/* ============================================================
+   KasKu — Design Tokens & Variables
+   ============================================================ */
+
+:root {
+  /* Brand Colors */
+  --primary: #1a6b4a;
+  --primary-light: #e8f5ee;
+  --primary-mid: #2d8f63;
+
+  /* Accent */
+  --accent: #f4a419;
+  --accent-light: #fff8e7;
+
+  /* Semantic */
+  --danger-soft: #fef2f2;
+  --success-soft: #f0fdf4;
+
+  /* Text */
+  --text-main: #1a1f2e;
+  --text-muted: #6b7280;
+
+  /* Surfaces */
+  --border: #e5e7eb;
+  --bg: #f8fafb;
+  --card: #ffffff;
+
+  /* Layout */
+  --sidebar-w: 228px;
+}

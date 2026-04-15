@@ -1,0 +1,107 @@
+/* ============================================================
+   KasKu — Forms & Buttons
+   ============================================================ */
+
+/* Buttons */
+.btn-primary-s {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 0.15s;
+}
+.btn-primary-s:hover {
+  background: var(--primary-mid);
+}
+
+.btn-outline-s {
+  background: transparent;
+  border: 1px solid var(--border);
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-main);
+  transition: border-color 0.15s;
+}
+.btn-outline-s:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.btn-danger-s {
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.btn-danger-s:hover {
+  background: #fecaca;
+}
+
+/* Labels */
+.form-label-s {
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-main);
+}
+.form-label-s i {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Inputs */
+.form-control-s {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+  background: #fff;
+  color: var(--text-main);
+}
+.form-control-s:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(26, 107, 74, 0.1);
+}
+
+/* Input with icon */
+.input-icon-wrap {
+  position: relative;
+}
+.input-icon-wrap > i.inp-ic {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+.input-icon-wrap .form-control-s {
+  padding-left: 34px;
+}

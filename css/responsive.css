@@ -1,0 +1,32 @@
+/* ============================================================
+   KasKu — Responsive
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 58px;
+  }
+  .sidebar-brand .logo-wrap span,
+  .sidebar-brand small,
+  .nav-link-s span,
+  .nav-section-label,
+  .sidebar-footer span {
+    display: none;
+  }
+  .sidebar-brand .logo-wrap {
+    justify-content: center;
+  }
+  .nav-link-s {
+    justify-content: center;
+    padding: 10px;
+  }
+  .main {
+    margin-left: 58px;
+  }
+  .page-body {
+    padding: 16px;
+  }
+  .topbar {
+    padding: 12px 16px;
+  }
+}
